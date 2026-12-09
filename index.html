@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Starke’s Spain</title>
+<meta name="claude:search" content="Interactive map of the six Spanish post routes from Starke's Travels on the Continent, Appendix Chapter X. Play each journey in time: distance, hours on the road, day and night. Stops with Starke's comments are marked. Data loaded from a spreadsheet of places, distances and comments.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{--ground:#f2f1ed;--surface:#fff;--ink:#17212b;--muted:#5d6771;--line:#dedcd4;--soft:#f7f6f2;--red:#a8231c;--sea:#dbe6ea;--serif:"EB Garamond",Garamond,"Adobe Garamond Pro",Georgia,serif;--sans:"Neue Haas Grotesk Text","Neue Haas Grotesk Display","Helvetica Neue",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 var(--sans);color:var(--ink);background:var(--ground);display:grid;grid-template-columns:minmax(340px,430px) 1fr;height:100vh}
+.side{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-right:1px solid var(--line)}
+.mast{padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+.kick{font:500 12px var(--sans);color:var(--muted)}
+h1{font:700 28px/1.1 var(--serif);margin:4px 0 6px}
+.lede{font-size:13.5px;color:var(--muted);margin:0}
+.scroll{flex:1;overflow:auto;padding:10px 16px 20px}
+details.rt{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--soft)}
+details.rt summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px}
+details.rt summary::-webkit-details-marker{display:none}
+details.rt summary .sw{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+details.rt summary b{font:700 16px var(--serif)}
+details.rt summary small{margin-left:auto;color:var(--muted);white-space:nowrap}
+details.rt[open] summary{border-bottom:1px solid var(--line)}
+.tog{margin:0;accent-color:var(--red)}
+.rtinfo{padding:8px 14px 0;font-size:13px;color:var(--muted)}
+ol{list-style:none;margin:0;padding:6px 6px 10px}
+ol li{display:flex;gap:10px;align-items:baseline;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14.5px}
+ol li:hover,ol li.on{background:var(--line)}
+ol li .n{min-width:24px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+ol li .d{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+ol li .cmt{font-size:11px;color:var(--red);font-weight:600;letter-spacing:.03em}
+ol li.na{color:var(--muted);font-style:italic;cursor:default}
+#panel{border-top:1px solid var(--line);padding:14px 22px;max-height:42%;overflow:auto;background:var(--surface);min-height:110px}
+#panel .p{font:700 20px/1.2 var(--serif)}
+#panel .m{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+#panel .c{font:italic 16.5px/1.5 var(--serif)}
+#panel .c.big{border-left:3px solid var(--red);padding-left:12px}
+#panel .none{color:var(--muted);font-size:14px}
+#panel .approx{font-size:12px;color:var(--red);margin-top:8px}
+#map{background:radial-gradient(ellipse at 45% 40%,#e6f0f3 0%,#cfe2e9 60%,#b9d3dd 100%)}
+.leaflet-container{font-family:var(--sans)}
+#night{position:absolute;inset:0;pointer-events:none;z-index:450;mix-blend-mode:multiply}
+.cm{width:30px;height:30px;border-radius:50%;color:#fff;font:700 12px var(--sans);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(23,33,43,.35),0 2px 6px rgba(0,0,0,.35)}70%{box-shadow:0 0 0 12px rgba(23,33,43,0),0 2px 6px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 0 rgba(23,33,43,0),0 2px 6px rgba(0,0,0,.35)}}
+.glabel{font:500 10.5px var(--sans);color:#5d6b74;background:rgba(251,250,246,.75);padding:0 3px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-50%)}
+.riv{font:italic 12px var(--serif);color:#2f6f80;white-space:nowrap;transform:translate(-50%,-50%)}
+.cname{font:500 11px var(--sans);color:#17212b;white-space:nowrap;text-shadow:0 0 3px #fbfaf6,0 0 3px #fbfaf6,0 0 2px #fbfaf6}
+.cname.cap{font-weight:600}
+.cname{display:none}
+.zoomed .cname{display:block}
+.cityDot{pointer-events:none}
+.car{width:44px;height:30px;transform-origin:50% 50%}
+.car svg{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.car .wheel{transform-box:fill-box;transform-origin:center}
+.car.run .wheel{animation:spin 1.1s linear infinite}
+.car.run svg{animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-.8px)}}
+.bubble{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 26px));width:260px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;box-shadow:0 10px 26px rgba(0,0,0,.25);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none;color:var(--ink)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+.bubble b{font:700 14px var(--serif);display:block}
+.bubble p{margin:4px 0 0;font:italic 13.5px/1.45 var(--serif)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,calc(-100% - 10px)) scale(.6)}to{opacity:1;transform:translate(-50%,calc(-100% - 26px)) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sea{font:italic 13px var(--serif);color:#5d7f8c;white-space:nowrap;letter-spacing:.04em}
+.ctry{font:600 11px var(--sans);color:#7c8790;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.tip{font:italic 13px var(--serif)}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:1000;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;max-width:calc(100% - 40px)}
+#bar button{font:600 14px var(--sans);width:34px;height:34px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer}
+#bar button:disabled{background:#b9b6ad;cursor:default}
+#bar input[type=range]{width:200px;accent-color:var(--red)}
+#bar select{font:13px var(--sans);padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#clock{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums;min-width:280px}
+@media (max-width:820px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}.side{border-right:0;border-top:1px solid var(--line);order:2}#map{order:1}#bar{flex-wrap:wrap;max-width:calc(100% - 20px)}#clock{min-width:0}}
+.intro{position:fixed;inset:0;z-index:3000;background:var(--ground);display:flex;padding:clamp(12px,3vh,24px);transition:opacity .6s,visibility .6s;overflow:auto}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro .card{margin:auto;width:min(620px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(22px,4.5vh,55px) clamp(20px,4.5vw,61px);box-shadow:0 12px 34px rgba(0,0,0,.10)}
+.intro h2{font:700 clamp(26px,4.2vw,42px)/1.1 var(--serif);margin:0 0 clamp(12px,2vh,21px);color:var(--ink)}
+.intro .say{font:italic clamp(16px,1.8vw,20px)/1.6 var(--serif);color:var(--ink);margin:0 0 clamp(12px,2vh,21px)}
+.intro .say.salute{margin-bottom:.2em}
+.intro .sign{font:italic clamp(16px,1.8vw,20px)/1.6 var(--serif);color:var(--ink);margin:0 0 clamp(12px,2vh,21px)}
+.intro .ask{font:500 15px/1.5 var(--sans);color:var(--muted);margin:0 0 13px}
+.intro .ask.note{margin-top:0;border-top:1px solid var(--line);padding-top:13px}
+.ir{display:flex;flex-direction:column;gap:8px;margin:0 0 34px}
+.rb{display:flex;gap:13px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:13px 2px;cursor:pointer;width:100%}
+.rb:hover b{color:var(--red)}
+.rb .sw{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.rb b{font:600 17px/1.2 var(--serif);flex:1}
+.rb small{color:var(--muted);font:500 13px var(--sans);white-space:nowrap}
+#enter{font:500 14px var(--sans);letter-spacing:.04em;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:999px;padding:10px 21px;cursor:pointer}
+#enter:hover{background:var(--red);color:#fff}
+@media (max-width:640px){.rb small{display:none}}
+@media (max-height:700px){.ir{margin-bottom:18px}}
+</style></head>
+<body>
+<div id="intro" class="intro"><div class="card">
+  <p class="say salute">My dear countrymen and countrywomen,</p>
+  <p class="say">Welcome to Appendix X of my book, <i>Travels on the Continent</i>. Here, you will find a selection of routes through Spain, guiding you to its most remarkable destinations, accompanied by observations on places worth visiting, distances between towns, and the time required to complete each journey.</p>
+  <p class="sign">Yours sincerely,<br>Mariana Starke</p>
+  <p class="ask note">Select a route to begin your travels!</p>
+  <div id="introRoutes" class="ir"></div>
+  <button id="enter">Enter the map</button>
+</div></div>
+<aside class="side">
+  <div class="mast"><div class="kick">Starke, Travels on the Continent · Appendix, Chapter X</div><h1>Spain</h1><p class="lede"><b>A data visualization of the post routes through Spain, 1817–1819, as reported by Mariana Starke.</b> Press play to discover how many hours and days each journey takes, and how far it is in miles and kilometres. Journeys run at 2 leagues every 3 hours (about 2.1 mi or 3.5 km an hour), leaving at 06:00. Large markers carry Starke’s comments; open another route with its checkbox to compare.</p></div>
+  <div class="scroll" id="routes"></div>
+  <div id="panel"><div class="none">Open a route, then select a place to read Starke’s comment.</div></div>
+</aside>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const COLORS=["#a8231c","#2d5b73","#7c5a2a","#4f6b3a","#6b4f7a","#8c6d1f"];
+const KM=1.609344;
+const SPEED=0.667*3.2197;          // miles per hour: 2 leagues every 3 hours
+const DEPART_H=6;                   // the post leaves at 06:00
+
+// ---------- CSV ----------
+function parseCSV(text){
+  const rows=[]; let row=[], field='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else q=false; } else field+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(field); field=''; }
+    else if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+    else if(c!=='\r') field+=c;
+  }
+  if(field.length||row.length){ row.push(field); rows.push(row); }
+  const head=rows.shift();
+  return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
+}
+
+// ---------- map ----------
+const map=L.map('map',{zoomSnap:.25}).setView([40.2,-3.7],5);
+// comment markers: sized by zoom so every one stays visible and clickable
+const commentMarkers=[];
+function sizeMarkers(){ const z=map.getZoom(); const r=Math.max(5,Math.min(12,(z-3)*2)); commentMarkers.forEach(m=>m.setRadius(r)); }
+map.on('zoomend',sizeMarkers);
+const night=document.createElement('div'); night.id='night'; map.getContainer().appendChild(night);
+
+const bar=document.createElement('div'); bar.id='bar';
+bar.innerHTML=`<button id="play" disabled title="Play">▶</button>
+  <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" disabled>
+  <select id="rate" title="Simulated hours per second"><option value="2">slow</option><option value="6" selected>normal</option><option value="24">fast</option></select>
+  <button id="snd" title="Hoofbeats and wind on or off">♪</button><button id="introBtn" title="Back to the introduction">?</button><span id="clock">Open a route to start.</span>`;
+map.getContainer().appendChild(bar);
+L.DomEvent.disableClickPropagation(bar); L.DomEvent.disableScrollPropagation(bar);
+
+// territory: outlines and country names
+fetch('data/world.json').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{interactive:false,style:f=>{const s=['Spain','Portugal','France','Andorra'].includes(f.properties.n);return{fillColor:s?'#fbfaf6':'#ebe9e2',fillOpacity:1,color:s?'#8a969e':'#c9cfd3',weight:s?1.2:.6};}}).addTo(map).bringToBack();
+  [['Spain',40.0,-3.7],['Portugal',39.6,-8.0],['France',46.6,2.5],['Italy',42.8,12.5],['Morocco',31.8,-6.5],['Algeria',28.0,2.5],['Tunisia',34.0,9.0],['Libya',27.0,17.0],['Switzerland',46.8,8.2],['Germany',51.2,10.4],['Andorra',42.55,1.55]]
+    .forEach(([t,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="ctry">${t}</div>`})}).addTo(map));
+  [['Mediterranean Sea',38.6,8.5],['Atlantic Ocean',41,-20],['Balearic Islands',39.6,2.6],['Canary Islands',28.2,-15.5]]
+    .forEach(([t,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="sea">${t}</div>`})}).addTo(map));
+}).catch(()=>{});
+
+const PLACES={
+ cities:[["Vatican City", 41.903, 12.453, "cap"], ["San Marino", 43.936, 12.442, "cap"], ["Vaduz", 47.134, 9.517, "cap"], ["Luxembourg", 49.612, 6.13, "cap"], ["Monaco", 43.74, 7.407, "cap"], ["Andorra", 42.511, 1.527, "cap"], ["The Hague", 52.08, 4.27, "cap"], ["Ljubljana", 46.055, 14.515, "cap"], ["Bratislava", 48.15, 17.117, "cap"], ["Podgorica", 42.466, 19.266, "cap"], ["Bern", 46.917, 7.467, "cap"], ["Pristina", 42.667, 21.166, "cap"], ["Skopje", 42.0, 21.433, "cap"], ["Tunis", 36.803, 10.18, "cap"], ["Rabat", 34.025, -6.836, "cap"], ["Zagreb", 45.8, 16.0, "cap"], ["Belgrade", 44.821, 20.466, "cap"], ["Tirana", 41.328, 19.819, "cap"], ["Sarajevo", 43.85, 18.383, "cap"], ["Valletta", 35.9, 14.515, "cap"], ["Lisbon", 38.725, -9.147, "cap"], ["Dublin", 53.347, -6.257, "cap"], ["Prague", 50.087, 14.423, "cap"], ["Brussels", 50.835, 4.331, "cap"], ["Algiers", 36.765, 3.049, "cap"], ["Madrid", 40.402, -3.685, "cap"], ["Geneva", 46.21, 6.14, "cap"], ["Amsterdam", 52.352, 4.915, "cap"], ["Casablanca", 33.602, -7.618, "cap"], ["Berlin", 52.524, 13.4, "cap"], ["Vienna", 48.202, 16.365, "cap"], ["London", 51.502, -0.119, "cap"], ["Rome", 41.898, 12.481, "cap"], ["Paris", 48.858, 2.353, "cap"], ["København", 55.676, 12.568, "cap"], ["Barcelona", 41.385, 2.173, "city"], ["Valencia", 39.47, -0.376, "city"], ["Sevilla", 37.389, -5.984, "city"], ["Zaragoza", 41.649, -0.889, "city"], ["Bilbao", 43.263, -2.935, "city"], ["Porto", 41.158, -8.629, "city"], ["Toulouse", 43.605, 1.444, "city"], ["Bordeaux", 44.838, -0.579, "city"], ["Lyon", 45.764, 4.836, "city"], ["Marseille", 43.296, 5.37, "city"], ["Marrakech", 31.63, -7.981, "city"], ["Tangier", 35.759, -5.834, "city"], ["Oran", 35.697, -0.634, "city"], ["Montpellier", 43.61, 3.877, "city"], ["Nantes", 47.218, -1.554, "city"], ["Cordoba", 37.888, -4.779, "city"], ["Granada", 37.177, -3.599, "city"], ["Malaga", 36.721, -4.421, "city"], ["Cadiz", 36.527, -6.289, "city"], ["Jaen", 37.779, -3.785, "city"], ["Valladolid", 41.652, -4.725, "city"], ["Salamanca", 40.97, -5.664, "city"], ["Pamplona", 42.817, -1.644, "city"]],
+ rivers:{"Ebro": [[43.0, -3.9], [42.46, -2.45], [41.65, -0.88], [40.82, 0.52], [40.7, 0.9]], "Tagus": [[40.3, -2.5], [39.86, -4.02], [39.8, -5.7], [38.9, -7.0], [38.7, -9.2]], "Guadalquivir": [[38.0, -3.37], [38.04, -4.05], [37.88, -4.78], [37.39, -5.99], [36.78, -6.35]], "Duero": [[41.6, -4.7], [41.5, -5.75], [41.15, -8.63]], "Guadiana": [[39.3, -3.5], [38.9, -5.0], [37.2, -7.4]], "Garonne": [[42.7, 0.9], [43.6, 1.44], [44.84, -0.58], [45.1, -0.8]], "Rhone": [[46.5, 8.3], [45.76, 4.84], [43.95, 4.8], [43.4, 4.7]], "Loire": [[46.99, 3.16], [47.9, 1.9], [47.4, 0.7], [47.2, -1.55], [47.3, -2.2]], "Seine": [[48.3, 4.07], [48.85, 2.35], [49.44, 1.09], [49.5, 0.1]]}
+};
+PLACES.rivers && Object.entries(PLACES.rivers).forEach(([n,pts])=>{
+  L.polyline(pts,{color:'#8fb9c7',weight:2.2,opacity:.9,interactive:false,className:'river'}).addTo(map);
+  const mid=pts[Math.floor(pts.length/2)];
+  L.marker(mid,{interactive:false,icon:L.divIcon({className:'',html:`<div class="riv">${n}</div>`})}).addTo(map);
+});
+PLACES.cities.forEach(([n,la,lo,k])=>{
+  L.circleMarker([la,lo],{radius:k==='cap'?4:3,color:'#17212b',weight:1,fillColor:k==='cap'?'#17212b':'#fff',fillOpacity:1,interactive:false,className:'cityDot'}).addTo(map);
+  L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="cname ${k}">${n}</div>`,iconSize:[1,1],iconAnchor:[-6,6]})}).addTo(map);
+});
+// latitude and longitude lines (graticule), every 5 degrees
+for(let la=20;la<=65;la+=5){
+  L.polyline([[la,-40],[la,40]],{color:'#8f9aa2',weight:.7,dashArray:'3 4',opacity:.8,interactive:false}).addTo(map);
+  L.marker([la,-38.5],{interactive:false,icon:L.divIcon({className:'',html:`<div class="glabel">${la}°N</div>`})}).addTo(map);
+}
+for(let lo=-40;lo<=40;lo+=5){
+  L.polyline([[20,lo],[65,lo]],{color:'#8f9aa2',weight:.7,dashArray:'3 4',opacity:.8,interactive:false}).addTo(map);
+  if(lo%10===0) L.marker([63.5,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="glabel">${Math.abs(lo)}°${lo<0?'W':lo>0?'E':''}</div>`})}).addTo(map);
+}
+// shallow water halo along every coast
+fetch('data/world.json').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{interactive:false,style:{color:'#ffffff',weight:9,opacity:.55,fill:false}}).addTo(map).bringToBack();
+  map.eachLayer(l=>{ if(l.feature===undefined && l instanceof L.Path===false) return; });
+}).catch(()=>{});
+const mapEl=map.getContainer();
+function labelsByZoom(){ mapEl.classList.toggle('zoomed',map.getZoom()>=6); }
+map.on('zoomend',labelsByZoom); labelsByZoom();
+
+// ---------- routes ----------
+let routes=[], cur=null, t=0, playing=false, lastTs=null;
+let lastDust=0, lastNight='', nextHoof=0, ac=null, soundOn=false, windGain=null;
+let vehicle=null, trail=null, bubble=null, bubbleFor=null, bubbleRoute=null, holdUntil=0;
+
+function posAt(r,m){
+  const P=r.pts;
+  if(m<=P[0].cum) return {ll:P[0].ll,i:0};
+  for(let i=0;i<P.length-1;i++){
+    if(m<=P[i+1].cum){
+      const span=P[i+1].cum-P[i].cum, f=span>0?(m-P[i].cum)/span:0;
+      return {ll:[P[i].ll[0]+(P[i+1].ll[0]-P[i].ll[0])*f, P[i].ll[1]+(P[i+1].ll[1]-P[i].ll[1])*f], i};
+    }
+  }
+  return {ll:P[P.length-1].ll,i:P.length-1};
+}
+
+function smoothPos(r,m){
+  const P=r.pts, n=P.length;
+  if(m<=P[0].cum) return {ll:P[0].ll,i:0};
+  for(let i=0;i<n-1;i++){
+    if(m<=P[i+1].cum){
+      const span=P[i+1].cum-P[i].cum, f=span>0?(m-P[i].cum)/span:0;
+      const p0=P[Math.max(0,i-1)].ll, p1=P[i].ll, p2=P[i+1].ll, p3=P[Math.min(n-1,i+2)].ll;
+      const cr=(a,b,c,d)=>0.5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f*f+(-a+3*b-3*c+d)*f*f*f);
+      return {ll:[cr(p0[0],p1[0],p2[0],p3[0]), cr(p0[1],p1[1],p2[1],p3[1])], i};
+    }
+  }
+  return {ll:P[n-1].ll,i:n-1};
+}
+const DAY_KEYS=[[0,[24,36,74],.44],[5,[24,36,74],.40],[6.5,[250,182,120],.24],[8,[255,255,255],0],[17.5,[255,255,255],0],[18.8,[238,124,86],.26],[20.5,[24,36,74],.40],[24,[24,36,74],.44]];
+function dayTint(hh){
+  for(let i=0;i<DAY_KEYS.length-1;i++){
+    const a=DAY_KEYS[i], b=DAY_KEYS[i+1];
+    if(hh>=a[0]&&hh<=b[0]){
+      const f=(hh-a[0])/(b[0]-a[0]);
+      return {rgb:a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*f)), alpha:a[2]+(b[2]-a[2])*f};
+    }
+  }
+  return {rgb:[255,255,255],alpha:0};
+}
+function fmtClock(h){
+  const total=Math.round((DEPART_H+h)*60)%1440;
+  return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+}
+
+function updateUI(){
+  const btn=document.getElementById('play'), sc=document.getElementById('scrub'), clk=document.getElementById('clock');
+  if(cur===null){ return; }
+  const r=routes[cur], m=t*SPEED, T=r.total/SPEED;
+  const p=smoothPos(r,m);
+  vehicle.setLatLng(p.ll);
+  applyFacing();
+  const cs=r.stops.filter(s=>s.comment&&s.lat!==null&&s.cum<=m+1e-6).pop();
+  if(cs&&m>0&&cs.cum>0&&(m-cs.cum)<=1.5) showBubble(r,cs); else clearBubble();
+  trail.setLatLngs(r.pts.slice(0,p.i+1).map(x=>x.ll).concat([p.ll]));
+  const hourOfDay=(DEPART_H+t)%24;
+  const day=Math.floor((DEPART_H+t)/24)+1;
+  const part=hourOfDay<5||hourOfDay>=20.5?'night':hourOfDay<8?'dawn':hourOfDay<17.5?'day':'dusk';
+  const tint=dayTint(hourOfDay);
+  const css=`rgba(${tint.rgb.join(',')},${tint.alpha.toFixed(3)})`;
+  if(css!==lastNight){ lastNight=css; document.getElementById('night').style.background=css; }
+  const reached=r.pts.filter(x=>x.cum<=m+1e-6).pop();
+  const next=r.stops.find(s=>s.cum>m+1e-6);
+  clk.textContent=`Day ${day} · ${fmtClock(t)} ${part} · ${t.toFixed(1)} h · ${Math.min(m,r.total).toFixed(0)} of ${r.total.toFixed(0)} mi (${(Math.min(m,r.total)*KM).toFixed(0)} of ${(r.total*KM).toFixed(0)} km)`+(reached?` · at ${reached.s.place}`:'')+(next&&m<r.total?` · next ${next.place}`:' · arrived');
+  sc.max=T; sc.value=t;
+  btn.textContent=playing?'❚❚':'▶';
+  const carEl=vehicle.getElement&&vehicle.getElement(); const carDiv=carEl&&carEl.querySelector('.car'); if(carDiv) carDiv.classList.toggle('run',playing);
+  btn.disabled=false; sc.disabled=false;
+}
+
+function carriageIcon(color){
+  const spokes=`<line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#d9c9a3" stroke-width="1.2"/><line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#d9c9a3" stroke-width="1.2"/><line x1="-3.2" y1="-3.2" x2="3.2" y2="3.2" stroke="#d9c9a3" stroke-width="1"/><line x1="-3.2" y1="3.2" x2="3.2" y2="-3.2" stroke="#d9c9a3" stroke-width="1"/>`;
+  const svg=`<svg width="44" height="30" viewBox="0 0 44 30">
+    <ellipse cx="22" cy="28" rx="17" ry="2" fill="rgba(0,0,0,.25)"/>
+    <path d="M5 13 H33 Q38 13 38 18 V22 H5 Z" fill="${color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M7 13 Q9 5 21 5 Q30 5 33 13 Z" fill="#3b2a1a" stroke="#fff" stroke-width="1.2"/>
+    <rect x="13" y="8" width="13" height="5" rx="1" fill="#cfe6ee" stroke="#3b2a1a" stroke-width=".8"/>
+    <line x1="19.5" y1="8" x2="19.5" y2="13" stroke="#3b2a1a" stroke-width=".8"/>
+    <rect x="5" y="18" width="33" height="2" fill="#3b2a1a"/>
+    <circle cx="39" cy="11" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.2"/>
+    <g transform="translate(12,23)"><g class="wheel"><circle r="6" fill="#2a2420" stroke="#d9c9a3" stroke-width="2"/>${spokes}</g></g>
+    <g transform="translate(31,23)"><g class="wheel"><circle r="6" fill="#2a2420" stroke="#d9c9a3" stroke-width="2"/>${spokes}</g></g>
+  </svg>`;
+  return L.divIcon({className:'',html:`<div class="car">${svg}</div>`,iconSize:[44,30],iconAnchor:[22,15]});
+}
+function applyFacing(){
+  if(cur===null) return;
+  const r=routes[cur];
+  const el=r.vehicle&&r.vehicle.getElement(); const car=el&&el.querySelector('.car');
+  if(car){ car.style.transform=`scaleX(${r.facing})`; car.classList.toggle('run',playing); }
+}
+function showBubble(r,s){
+  if(bubbleFor===s) return;
+  clearBubble();
+  bubbleFor=s; bubbleRoute=r;
+  bubble=L.marker([s.lat,s.lon],{interactive:false,zIndexOffset:3000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="bubble"><b>${s.place}</b><p>${s.comment}</p></div>`})}).addTo(r.layer);
+}
+function clearBubble(){
+  if(bubble&&bubbleRoute) bubbleRoute.layer.removeLayer(bubble);
+  bubble=null; bubbleFor=null; bubbleRoute=null;
+}
+function setRoute(ri){
+  if(cur!==null&&cur!==ri){ const old=routes[cur]; old.vehicle.setLatLng(old.pts[0].ll); old.trail.setLatLngs([]); }
+  cur=ri; t=0; playing=false; clearBubble(); holdUntil=0;
+  const r=routes[ri];
+  r.facing=(r.pts[r.pts.length-1].ll[1]>=r.pts[0].ll[1])?1:-1;
+  vehicle=r.vehicle; trail=r.trail;
+  vehicle.setLatLng(r.pts[0].ll); trail.setLatLngs([]);
+  applyFacing();
+  updateUI();
+}
+
+function showStop(ri,si){
+  const r=routes[ri], s=r.stops[si];
+  document.querySelectorAll('ol li.on').forEach(li=>li.classList.remove('on'));
+  const li=document.querySelector(`ol[data-r="${ri}"] li[data-s="${si}"]`); if(li){ li.classList.add('on'); li.scrollIntoView({block:'nearest'}); }
+  const d=s.d?`${s.d.toFixed(1)} mi from the place before`:'Start of the route';
+  const h=s.cum/SPEED;
+  const hours=`${h.toFixed(1)} h on the road · Day ${Math.floor((DEPART_H+h)/24)+1} ${fmtClock(h)}`;
+  document.getElementById('panel').innerHTML=`<div class="p">${si+1}. ${s.place}</div><div class="m">${r.name} · ${d} · ${hours}</div>${s.comment?`<div class="c big">${s.comment}</div>`:'<div class="none">No comment by Starke for this place.</div>'}${s.approx==='yes'?'<div class="approx">Position approximate.</div>':''}`;
+  if(cur!==ri) setRoute(ri);
+  t=h; playing=false; updateUI();
+}
+
+fetch('data/stops.csv').then(r=>r.text()).then(text=>{
+  const rows=parseCSV(text);
+  const byRoute=new Map();
+  rows.forEach(r=>{ if(!byRoute.has(r.route)) byRoute.set(r.route,[]); byRoute.get(r.route).push(r); });
+  const side=document.getElementById('routes');
+  const allLL=[];
+
+  [...byRoute.entries()].forEach(([name,raw],ri)=>{
+    const color=COLORS[ri%COLORS.length];
+    let cum=0;
+    const stops=raw.map(s=>{ const d=parseFloat(s.distance_miles)||0; cum+=d;
+      return {...s, d, cum, lat:s.lat===''?null:+s.lat, lon:s.lon===''?null:+s.lon, comment:(s.starke_comment||'').trim()}; });
+    const pts=stops.filter(s=>s.lat!==null).map(s=>({ll:[s.lat,s.lon],cum:s.cum,s}));
+    const total=cum;
+    const layer=L.layerGroup(); if(ri===0) layer.addTo(map);
+    const r={name,color,stops,pts,total,layer};
+    routes.push(r);
+    if(pts.length){
+      r.trail=L.polyline([],{color,weight:6,opacity:.45,lineCap:'round',lineJoin:'round'}).addTo(layer);
+      r.vehicle=L.marker(pts[0].ll,{icon:carriageIcon(color),interactive:false,zIndexOffset:2000}).addTo(layer);
+    }
+    allLL.push(...pts.map(p=>p.ll));
+
+    if(pts.length>1){
+      const ll=pts.map(p=>p.ll);
+      L.polyline(ll,{color:'#fff',weight:8,opacity:.95,lineJoin:'round',lineCap:'round'}).addTo(layer);
+      L.polyline(ll,{color,weight:4,opacity:.95,lineJoin:'round',lineCap:'round'}).addTo(layer);
+    }
+
+    stops.forEach((s,si)=>{
+      if(s.lat===null) return;
+      let mk;
+      if(s.comment){
+        const tip=s.comment.length>140?s.comment.slice(0,140)+'…':s.comment;
+        mk=L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:color,fillOpacity:1});
+        commentMarkers.push(mk);
+        mk.bindTooltip(`<div class="tip"><b>${s.place}</b><br>${tip}</div>`,{direction:'top',offset:[0,-14]});
+      } else {
+        mk=L.circleMarker([s.lat,s.lon],{radius:3.5,color:'#fff',weight:1,fillColor:color,fillOpacity:1});
+        mk.bindTooltip(`${s.place}`,{direction:'top',offset:[0,-6]});
+      }
+      mk.on('click',()=>{ if(map.getZoom()<7) map.flyTo([s.lat,s.lon],7,{duration:.5}); showStop(ri,si); }).addTo(layer);
+      if(s.comment) mk.bringToFront();
+    });
+
+    const det=document.createElement('details'); det.className='rt'; if(ri===0) det.open=true;
+    const hrs=total/SPEED;
+    det.innerHTML=`<summary><input type="checkbox" class="tog" ${ri===0?'checked':''} title="Show or hide this route"><span class="sw" style="background:${color}"></span><b>${ri+1}. ${name}</b><small>${total.toFixed(0)} mi</small></summary><div class="rtinfo">${total.toFixed(0)} mi · ${(total*KM).toFixed(0)} km · about ${hrs.toFixed(0)} hours on the road, ≈ ${(hrs/12).toFixed(1)} days at 12 hours a day.</div>`;
+    const ol=document.createElement('ol'); ol.dataset.r=ri;
+    stops.forEach((s,si)=>{
+      const li=document.createElement('li'); li.dataset.s=si; li.className=s.lat===null?'na':'';
+      li.innerHTML=`<span class="n">${si+1}</span><span>${s.place}</span><span class="d">${s.d?'+'+s.d.toFixed(1)+' mi':''}</span>`;
+      li.onclick=()=>{ if(s.lat!==null) map.flyTo([s.lat,s.lon],Math.max(map.getZoom(),7),{duration:.6}); showStop(ri,si); };
+      ol.appendChild(li);
+    });
+    det.appendChild(ol); side.appendChild(det); r.det=det;
+
+    det.addEventListener('toggle',()=>{
+      if(det.open){ if(pts.length) map.flyToBounds(L.latLngBounds(r.pts.map(p=>p.ll)),{padding:[50,50],maxZoom:8,duration:.6}); if(cur!==ri) setRoute(ri); }
+    });
+    const tog=det.querySelector('.tog');
+    tog.addEventListener('click',e=>e.stopPropagation());
+    tog.addEventListener('change',()=>{ if(tog.checked){ layer.addTo(map); if(r.vehicle) r.vehicle.setLatLng(r.pts[0].ll); if(cur!==null&&routes[cur]===r) applyFacing(); } else map.removeLayer(layer); });
+  });
+
+  sizeMarkers();
+  if(routes.length){ map.fitBounds(routes[0].pts.map(p=>p.ll),{padding:[60,60],maxZoom:7}); setRoute(0); }
+  buildIntro();
+});
+
+// ---------- sound: the carriage, synthesised in the browser (no recordings) ----------
+let master=null, nextJoltT=0, nextHoofT=0, nextCrackT=0, nextCreakT=0, nextChimeT=0, nextVoiceT=0;
+function noiseBuffer(sec){
+  const len=Math.floor(ac.sampleRate*sec), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  return b;
+}
+function audioStart(){
+  if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended') ac.resume();
+  if(master) return;
+  master=ac.createGain(); master.gain.value=0.8; master.connect(ac.destination);
+  // wheels on the road: a low rolling rumble
+  const src=ac.createBufferSource(); src.buffer=noiseBuffer(2); src.loop=true;
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260;
+  windGain=ac.createGain(); windGain.gain.value=0;
+  src.connect(lp); lp.connect(windGain); windGain.connect(master); src.start();
+}
+function hoofAt(t){
+  // one hoof: a short knock of noise plus a low thud
+  const n=ac.createBufferSource(); n.buffer=noiseBuffer(0.06);
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900+Math.random()*400; bp.Q.value=2;
+  const g=ac.createGain(); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+  n.connect(bp); bp.connect(g); g.connect(master); n.start(t,0,0.07);
+  const o=ac.createOscillator(), og=ac.createGain(); o.frequency.value=95+Math.random()*25;
+  og.gain.setValueAtTime(0.55,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.11);
+  o.connect(og); og.connect(master); o.start(t); o.stop(t+0.12);
+}
+function wheelJolt(t){
+  // a wheel dropping into a rut: a low thump inside the carriage
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.setValueAtTime(70+Math.random()*30,t); o.frequency.exponentialRampToValueAtTime(35,t+0.25);
+  g.gain.setValueAtTime(0.7,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+0.32);
+}
+function harnessJingle(t){
+  // the metal of the harness and the traces ringing with each stride
+  for(let i=0;i<3;i++){
+    const when=t+i*0.05+Math.random()*0.02;
+    const n=ac.createBufferSource(); n.buffer=noiseBuffer(0.05);
+    const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=3200+Math.random()*1500; bp.Q.value=6;
+    const g=ac.createGain(); g.gain.setValueAtTime(0.25,when); g.gain.exponentialRampToValueAtTime(0.001,when+0.12);
+    n.connect(bp); bp.connect(g); g.connect(master); n.start(when,0,0.12);
+  }
+}
+function whipCrack(t){
+  const n=ac.createBufferSource(); n.buffer=noiseBuffer(0.12);
+  const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2500;
+  const g=ac.createGain(); g.gain.setValueAtTime(0.7,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.1);
+  n.connect(hp); hp.connect(g); g.connect(master); n.start(t,0,0.1);
+}
+function creak(t){
+  const o=ac.createOscillator(), g=ac.createGain(), f=ac.createBiquadFilter();
+  o.type='sawtooth'; o.frequency.setValueAtTime(70,t); o.frequency.linearRampToValueAtTime(120+Math.random()*40,t+0.7);
+  f.type='bandpass'; f.frequency.value=420; f.Q.value=9;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.09,t+0.25); g.gain.linearRampToValueAtTime(0,t+0.75);
+  o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+0.8);
+}
+function crystalChime(t){
+  // glass pendants knocking together inside the carriage
+  const k=3+Math.floor(Math.random()*4);
+  for(let i=0;i<k;i++){
+    const when=t+i*(0.05+Math.random()*0.12);
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type='sine'; o.frequency.value=1500+Math.random()*2600;
+    g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(0.05,when+0.005); g.gain.exponentialRampToValueAtTime(0.0001,when+1.6);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when+1.7);
+  }
+}
+function voices(t){
+  // muffled talk from inside the carriage: band-limited noise pulsing like syllables
+  const n=ac.createBufferSource(); n.buffer=noiseBuffer(1.2);
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=650+Math.random()*350; bp.Q.value=3;
+  const g=ac.createGain(); g.gain.setValueAtTime(0,t);
+  for(let i=0;i<8;i++){ const x=t+i*0.14; g.gain.linearRampToValueAtTime(0.035*(0.5+Math.random()),x+0.05); g.gain.linearRampToValueAtTime(0.004,x+0.13); }
+  g.gain.linearRampToValueAtTime(0,t+1.2);
+  n.connect(bp); bp.connect(g); g.connect(master); n.start(t,0,1.2);
+}
+function carriageSounds(){
+  const now=ac.currentTime;
+  if(now>nextHoofT){ hoofAt(now); hoofAt(now+0.13); harnessJingle(now+0.02); nextHoofT=now+0.46; }   // a trotting pair: clop-clop, with the harness ringing
+  if(now>nextJoltT){ wheelJolt(now); nextJoltT=now+0.5+Math.random()*0.6; }    // the wheels finding the ruts
+  if(now>nextCrackT){ whipCrack(now); nextCrackT=now+5+Math.random()*9; }     // the postillion's whip
+  if(now>nextCreakT){ creak(now); nextCreakT=now+2.5+Math.random()*4; }       // wood and leather
+  if(now>nextChimeT){ crystalChime(now); nextChimeT=now+1.4+Math.random()*3; } // crystal dancing
+  if(now>nextVoiceT){ voices(now); nextVoiceT=now+3+Math.random()*5; }        // voices inside
+}
+// road dust: soft puffs that rise behind the wheels and fade
+function dustPuff(layer,ll){
+  const m=L.circleMarker(ll,{radius:4+Math.random()*3,stroke:false,fillColor:'#cdbd9b',fillOpacity:.55,interactive:false}).addTo(layer);
+  let k=0;
+  const iv=setInterval(()=>{
+    k++;
+    m.setStyle({fillOpacity:.55*(1-k/12)});
+    m.setRadius(m.getRadius()+0.7);
+    if(k>=12){ clearInterval(iv); layer.removeLayer(m); }
+  },110);
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  if(soundOn) audioStart();
+  document.getElementById('snd').style.opacity=soundOn?'1':'.5';
+  document.getElementById('snd').title='Horses, wheels, whip, creaks, voices and crystal: on or off';
+  updateUI();
+}
+
+// ---------- introduction and route choice ----------
+function showOnly(ri){
+  routes.forEach((r,i)=>{
+    const on=i===ri;
+    if(on) r.layer.addTo(map); else map.removeLayer(r.layer);
+    if(r.det){ const tg=r.det.querySelector('.tog'); if(tg) tg.checked=on; r.det.open=on; }
+  });
+  setRoute(ri);
+  map.flyToBounds(L.latLngBounds(routes[ri].pts.map(p=>p.ll)),{padding:[60,60],maxZoom:7,duration:.8});
+}
+function closeIntro(){ document.getElementById('intro').classList.add('hide'); }
+function showIntro(){ document.getElementById('intro').classList.remove('hide'); }
+function buildIntro(){
+  const box=document.getElementById('introRoutes');
+  box.innerHTML='';
+  routes.forEach((r,i)=>{
+    const b=document.createElement('button'); b.className='rb';
+    b.innerHTML=`<span class="sw" style="background:${r.color}"></span><b>${r.name}</b><small>${r.total.toFixed(0)} mi · ${(r.total*KM).toFixed(0)} km · ${(r.total/SPEED).toFixed(0)} h</small>`;
+    b.onclick=()=>{ closeIntro(); showOnly(i); };
+    box.appendChild(b);
+  });
+  document.getElementById('enter').onclick=()=>{ closeIntro(); showOnly(0); };
+}
+document.getElementById('introBtn').addEventListener('click',showIntro);
+document.getElementById('snd').addEventListener('click',toggleSound);
+
+// ---------- controls ----------
+document.getElementById('play').addEventListener('click',()=>{
+  if(cur===null) return;
+  const T=routes[cur].total/SPEED;
+  if(t>=T-1e-6) t=0;
+  playing=!playing; updateUI();
+});
+document.getElementById('scrub').addEventListener('input',e=>{
+  if(cur===null) return;
+  playing=false; t=+e.target.value; updateUI();
+});
+function frame(ts){
+  if(lastTs===null) lastTs=ts;
+  const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+  if(playing&&cur!==null){
+    const r=routes[cur], T=r.total/SPEED;
+    if(ts>=holdUntil){
+      const prev=t;
+      let nt=Math.min(T,t+dt*(+document.getElementById('rate').value));
+      const stop=r.stops.find(s=>s.comment&&s.lat!==null&&s.cum/SPEED>prev+1e-9&&s.cum/SPEED<=nt+1e-9);
+      if(stop){ nt=stop.cum/SPEED; holdUntil=ts+3000; }
+      t=nt;
+      if(t>=T) playing=false;
+    }
+    updateUI();
+  }
+  if(playing&&cur!==null&&ts-lastDust>260){ lastDust=ts; dustPuff(routes[cur].layer,vehicle.getLatLng()); }
+  if(ac&&windGain) windGain.gain.setTargetAtTime(playing&&soundOn?0.5:0,ac.currentTime,0.3);
+  if(playing&&soundOn&&ac&&master) carriageSounds();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

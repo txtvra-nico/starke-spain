@@ -1,0 +1,112 @@
+route,seq,place,distance_miles,lat,lon,coord_approx,starke_comment
+Bayonne to Madrid,1,Bayonne,,43.49,-1.48,no,
+Bayonne to Madrid,2,Miniundo,,,,,A beautiful entrance to the Pyrenees; and the further the road advances the more picturesque is the scenery.
+Bayonne to Madrid,3,St. Jean Pied de Port,,43.16,-1.24,no,"Near a spring of remarkably fine water, between this town and Roncesvalles, is the spot which divides France from Spain."
+Bayonne to Madrid,4,Roncesvalles,,43.01,-1.32,no,"The road from Bayonne hither being dangerous for carriages, it is advisable either to go on mules, or to take the road by Ostariz, Annoa, Maya, Berructa, Lanz, and Ostiz, to Pamplona. The village of Roncesvalles is supposed to be the spot where Charlemagne's army was defeated, when the famous Roland lost his life."
+Bayonne to Madrid,5,Pamplona,45.1,42.82,-1.64,no,The Inn at Pamplona is in the square. This town was anciently called Pompelo.
+Bayonne to Madrid,6,Otriz,12.1,42.92,-1.8,yes,
+Bayonne to Madrid,7,Tafalla,8.0,42.53,-1.67,no,"A good road, which continues to Portacillo."
+Bayonne to Madrid,8,Marcilla,12.9,42.35,-1.68,yes,
+Bayonne to Madrid,9,Valtierra,9.7,42.18,-1.72,yes,
+Bayonne to Madrid,10,Cintruenigo,12.9,42.15,-1.79,no,
+Bayonne to Madrid,11,Agreda,19.3,41.86,-1.93,no,Here the baggage of Travellers is visited and plumbed by the Custom-house Officers.
+Bayonne to Madrid,12,Hinojosa,11.3,41.82,-2.1,yes,
+Bayonne to Madrid,13,Zamayon,12.9,41.55,-2.36,yes,
+Bayonne to Madrid,14,Almazan,11.3,41.48,-2.53,no,"Here the road traverses the Douro on a stone bridge, near which there is a beautiful Promenade."
+Bayonne to Madrid,15,Adradas,12.1,41.43,-2.67,yes,
+Bayonne to Madrid,16,Lodares,16.1,41.22,-2.84,yes,The road lies over a mountain whose summit exhibits a large and well cultivated plain.
+Bayonne to Madrid,17,Bujarrabal,8.0,40.97,-3.0,yes,
+Bayonne to Madrid,18,Torremocha,8.0,40.93,-3.1,yes,
+Bayonne to Madrid,19,Almadrones,9.7,40.9,-3.19,yes,
+Bayonne to Madrid,20,Grajanejos,4.8,40.85,-3.13,yes,
+Bayonne to Madrid,21,Torija,9.7,40.72,-3.12,yes,
+Bayonne to Madrid,22,Guadalajara,9.7,40.63,-3.17,no,
+Bayonne to Madrid,23,Venta de Meco,11.3,40.54,-3.31,yes,
+Bayonne to Madrid,24,Torrejon de Ardoz,12.1,40.46,-3.48,no,Here the road crosses the Xarama on a bridge.
+Bayonne to Madrid,25,Madrid,12.9,40.42,-3.7,no,"Madrid, anciently denominated Mantua, is supposed to contain upward of 150,000 inhabitants. It has fifteen Gates, all composed of granite, and most of them handsome: its streets are clean, spacious, well-paved, and well lighted; and the entrance to this city, through the gate of Alcala, is strikingly magnificent."
+Perpignan to Barcelona,1,Perpignan,,42.7,2.9,no,
+Perpignan to Barcelona,2,Bellegarde (Boulou),6.4,42.52,2.88,no,Near Fort Bellegarde is the Barrier between France and Spain; where every Traveller must produce a passport. This road exhibits a fine view of the Pyrenees.
+Perpignan to Barcelona,3,Jonquera,9.7,42.42,2.85,no,
+Perpignan to Barcelona,4,Figueras,9.7,42.27,2.96,no,Sand and cork-trees. Figueras is a fortified town.
+Perpignan to Barcelona,5,Bascara,9.7,42.08,3.0,yes,"The road traverses the lofty mountain of Cuessa-Regia, the environs of which are beautiful."
+Perpignan to Barcelona,6,Gerona,9.7,41.98,2.82,no,Anciently Gerunda. The Cathedral merits notice.
+Perpignan to Barcelona,7,Mallorquina,12.9,41.87,2.73,yes,
+Perpignan to Barcelona,8,Hostalrich,8.0,41.7,2.66,no,"Here Travellers ford a river which, after floods, is dangerous."
+Perpignan to Barcelona,9,San Celoni,6.4,41.69,2.49,no,
+Perpignan to Barcelona,10,La Roca,9.7,41.6,2.36,yes,
+Perpignan to Barcelona,11,Moncada,8.0,41.5,2.19,yes,The road skirts the banks of the sea.
+Perpignan to Barcelona,12,Barcelona,6.4,41.39,2.17,no,The hedges near this city consist of aloes.
+Barcelona to Saragossa,1,Barcelona,,41.39,2.17,no,
+Barcelona to Saragossa,2,Martorell,9.7,41.48,1.92,no,"Hannibal's Bridge, and triumphal Arch, render this village remarkable: the present Bridge however was not erected by Hannibal; but built with the materials of that which he erected. A fine and populous country."
+Barcelona to Saragossa,3,San Feliu,29.0,41.38,2.03,yes,
+Barcelona to Saragossa,4,Piera,9.7,41.61,1.74,yes,"This place is situated at the foot of Montserrat, so called from the word Serras, a saw; and, in shape, one of the most extraordinary mountains existing. The Hermitages of Montserrat merit notice; as do the almost endless variety of ever-greens, and deciduous plants with which the mountain abounds. Near the town of Cardona is a lofty hill, consisting of one block of Gemmae Salt, with which candlesticks, boxes, &c. are made: and this substance is transparent, like rock-crystal."
+Barcelona to Saragossa,5,Igualada,9.7,41.58,1.62,no,The road traverses the river Noya three times. The Inn at Igualada is a good one.
+Barcelona to Saragossa,6,Santa Maria,9.7,41.6,1.42,yes,
+Barcelona to Saragossa,7,Cervera,9.7,41.67,1.27,no,"This town is situated in a charming valley, and contains a University."
+Barcelona to Saragossa,8,Tarrega,6.4,41.65,0.99,no,"An excellent Inn. The price of provisions, and of the Ruido de Casa is fixed at every inn by the Arancel, or tariff."
+Barcelona to Saragossa,9,Mollerusa,12.9,41.63,0.89,no,
+Barcelona to Saragossa,10,Lerida,12.9,41.62,0.62,no,Anciently called Ilerda.—Near this place Cæsar was defeated by one of Pompey's generals. There are several Antiquities at Lerida.
+Barcelona to Saragossa,11,Fraga,16.1,41.52,0.35,no,
+Barcelona to Saragossa,12,Candasnos,12.9,41.42,0.23,yes,
+Barcelona to Saragossa,13,Bujaraloz,9.7,41.35,-0.15,yes,
+Barcelona to Saragossa,14,Venta de S. Luca,9.7,41.3,-0.4,yes,
+Barcelona to Saragossa,15,Aguilar (name uncertain),9.7,41.45,-0.5,yes,"Here the road crosses the river Cinca. A fine country, well cultivated. Road good."
+Barcelona to Saragossa,16,La Puebla,25.8,41.42,-0.7,yes,
+Barcelona to Saragossa,17,Saragossa (inferred final stop),25.8,41.65,-0.88,no,"This town was called by the Romans Caesar-Augusta. Saragossa, the capital of Arragon, is seated on the Ebro, formerly called the Iberus; and contains a Cathedral, and a Moorish Tower, which merit notice."
+Madrid to Granada,1,Madrid,,40.42,-3.7,no,
+Madrid to Granada,2,Aranjuez,25.8,40.03,-3.61,no,"Viz. 2½ leagues to Los Angeles, 3 to Espartinas, 2¾ to Aranjuez, whence to Madrid the road is excellent."
+Madrid to Granada,3,Ocana,6.4,39.96,-3.49,yes,"Windmills announce to the Traveller that he is entering the province of La Mancha, where the customs and manners described by Cervantes still prevail; and where every peasant talks of Don Quixote and Sancho. At the Venta de Quesada, is a Well, distinguished by the name of the knight. Thus is genius immortalized, even by the lowest of the people!"
+Madrid to Granada,4,La Guardia,11.3,39.87,-3.37,yes,The Church here contains celebrated pictures by Angelo Nardè.
+Madrid to Granada,5,Tembleque,6.4,39.87,-3.44,yes,
+Madrid to Granada,6,Canada de la Higuera,6.4,39.6,-3.35,yes,
+Madrid to Granada,7,Madridejos,6.4,39.46,-3.52,yes,
+Madrid to Granada,8,Puerto de Lapiche,9.7,39.2,-3.45,yes,
+Madrid to Granada,9,Villaharta,6.4,38.98,-3.5,yes,"Here Travellers either drive through the Gijuela, or cross it on a bridge."
+Madrid to Granada,10,Venta de Quesada,8.0,38.93,-3.58,yes,
+Madrid to Granada,11,Manzanares,8.0,38.99,-3.37,yes,
+Madrid to Granada,12,N.S. de la Consolacion,6.4,38.9,-3.4,yes,
+Madrid to Granada,13,Valdepenas,6.4,38.76,-3.37,no,The wines of Manzanares and Valdepenas are much liked.
+Madrid to Granada,14,Santa Cruz,6.4,38.65,-3.42,yes,"The plain of La Mancha begins near Tembleque, at La Concepcion de Almaradiel, the first of the new villages of the Sierra Morena."
+Madrid to Granada,15,Almuradiel,6.4,38.44,-3.97,yes,"The new houses surrounded with cypress-trees, which are seen on this road, belong to German families who came hither to people the country."
+Madrid to Granada,16,Las Correderas,9.7,38.37,-3.8,yes,
+Madrid to Granada,17,Las Carolinas,9.7,38.32,-3.62,yes,
+Madrid to Granada,18,Guarroman,6.4,38.13,-3.82,yes,
+Madrid to Granada,19,Baylen,6.4,38.09,-3.8,no,
+Madrid to Granada,20,Casa del Rey,8.0,38.04,-3.9,yes,
+Madrid to Granada,21,Andujar,8.0,38.04,-4.05,no,
+Madrid to Granada,22,Jaen,16.1,37.78,-3.79,no,"Here Travellers are conveyed across the Guadalquivir, (anciently the Bætis), in a ferry."
+Madrid to Granada,23,Cambil,9.7,,,,
+Madrid to Granada,24,Alcala la Real,9.7,37.46,-3.92,no,"This place abounds with citrons, figs, and oranges; and its Abbey is the most amply endowed of any one in Spain."
+Madrid to Granada,25,Pinos Puente,12.9,37.25,-3.73,yes,"Here the road enters the celebrated Vega, or plain of Granada; and crosses the small river Cubillas."
+Madrid to Granada,26,Granada,12.9,37.18,-3.6,no,"Granada, not long since, was supposed to contain 80,000 inhabitants; but now the population is estimated at only 30,000. The Cathedral here, a large and venerable pile, is embellished with fine paintings, by Don Pedro d'Athanasia, Spagnoletto, Risuenno, and John of Seville."
+Madrid to Malaga,1,Madrid,,40.42,-3.7,no,
+Madrid to Malaga,2,Andujar,169.0,38.04,-4.05,no,See the preceding route.
+Madrid to Malaga,3,Porcuna,9.7,37.87,-4.23,yes,
+Madrid to Malaga,4,Bajena,16.1,37.65,-4.35,yes,
+Madrid to Malaga,5,Lucena,12.9,37.41,-4.49,no,
+Madrid to Malaga,6,Alameda,11.3,37.18,-4.54,yes,
+Madrid to Malaga,7,Antequera,11.3,37.02,-4.56,no,
+Madrid to Malaga,8,Venta de Cantarrajar,9.7,36.85,-4.5,yes,
+Madrid to Malaga,9,Malaga,12.9,36.72,-4.42,no,"Malaga, anciently called Malaca, and supposed to contain above 45,000 inhabitants, is adorned with a handsome Cathedral, the interior of which is beautifully finished; the high altar and pulpit are of fine marble; and the choir is ornamented in a style of peculiar elegance. The white wine of the mountains near Malaga, and the red wine, called vino tinto, are much esteemed; and the fruits are excellent. Some vestiges of antiquities may be discovered here."
+"Madrid to Cordova, Seville and Cadiz",1,Madrid,,40.42,-3.7,no,
+"Madrid to Cordova, Seville and Cadiz",2,Andujar,169.0,38.04,-4.05,no,See the route from Madrid to Granada.
+"Madrid to Cordova, Seville and Cadiz",3,Aldea del Rio,8.0,37.97,-4.6,yes,
+"Madrid to Cordova, Seville and Cadiz",4,Carpio,11.3,37.94,-4.7,yes,
+"Madrid to Cordova, Seville and Cadiz",5,Cortijo de Casa Blanca,8.0,37.92,-4.75,yes,
+"Madrid to Cordova, Seville and Cadiz",6,Cordova,8.0,37.89,-4.78,no,"Cordova, anciently denominated Corduba, and reputed to contain near 30,000 inhabitants, was built by the Romans, and subsequently became a Moorish capital. It stands in a charming situation, and is watered by the Guadalquivir. A considerable part of the Roman Walls still remain; and the Cathedral, once a Mosque, is a splendid, though a fantastic edifice. According to Strabo, Corduba was founded by Marcellus, and the first Roman Colony established in Spain; it boasts of having given birth to Seneca and Lucan."
+"Madrid to Cordova, Seville and Cadiz",7,Cortijo de Mango-Negro,9.7,37.8,-5.0,yes,
+"Madrid to Cordova, Seville and Cadiz",8,Carlota,9.7,37.68,-5.2,yes,
+"Madrid to Cordova, Seville and Cadiz",9,Ecija,12.9,37.54,-5.08,no,
+"Madrid to Cordova, Seville and Cadiz",10,La Luisiana,9.7,37.45,-5.55,yes,
+"Madrid to Cordova, Seville and Cadiz",11,Venta de la Portuguesa,11.3,37.44,-5.78,yes,
+"Madrid to Cordova, Seville and Cadiz",12,Cantillana,8.0,37.6,-5.8,yes,
+"Madrid to Cordova, Seville and Cadiz",13,Jarazone la Vieja,9.7,37.41,-5.92,yes,
+"Madrid to Cordova, Seville and Cadiz",14,Seville,9.7,37.39,-5.98,no,"Seville, anciently denominated Hispalis, is supposed to contain above 80,000 inhabitants; and possesses an excellent inn, called The Posada de la Baviere."
+"Madrid to Cordova, Seville and Cadiz",15,Dos Hermanos,6.4,37.3,-6.03,yes,"One league distant from this city, at the ancient Italica, are ruins of an Amphitheatre."
+"Madrid to Cordova, Seville and Cadiz",16,Venta Nueva de Oran,9.7,37.2,-6.0,yes,
+"Madrid to Cordova, Seville and Cadiz",17,Cabezas,12.9,37.0,-5.99,yes,
+"Madrid to Cordova, Seville and Cadiz",18,Cortijos de Romanina,11.3,36.9,-6.05,yes,
+"Madrid to Cordova, Seville and Cadiz",19,Jerez de la Frontera,11.3,36.68,-6.14,no,"This town is supposed to stand on the site of the ancient Asti-Regia; near which spot Roderic, last Monarch of the Visigoths, lost the battle that put a period to their dominion in Spain."
+"Madrid to Cordova, Seville and Cadiz",20,Puerto de Santa Maria,8.0,36.59,-6.22,no,"Travellers who visit Cadiz should take especial care to be supplied with water from the adjacent village, called Puerto de Santa Maria."
+"Madrid to Cordova, Seville and Cadiz",21,Isla de Leon,9.7,36.46,-6.19,yes,
+"Madrid to Cordova, Seville and Cadiz",22,Cadiz,8.0,36.53,-6.29,no,"Cadiz, anciently called Gades, was founded by the Phoenicians, and afterward became a Roman Colony. It contains 80,000 inhabitants; is the most flourishing commercial city of Spain, and possesses a safe and very capacious harbour."
